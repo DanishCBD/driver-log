@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Whereabout — Management</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+<header class="bar">
+  <span class="title">🚗 Driver Whereabout · Management</span>
+  <span><span id="who"></span> <button id="btn-logout" class="link hidden">Log out</button></span>
+</header>
+
+<main>
+  <section id="screen-config" class="hidden">
+    <div class="card"><h2>Setup needed</h2><p>Fill in <b>config.js</b> first (README, Step 3).</p></div>
+  </section>
+
+  <section id="screen-login" class="hidden" style="max-width:420px;margin:auto">
+    <div class="card">
+      <h2>Management sign in</h2>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p></p>
+        <button class="btn block" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="screen-denied" class="hidden">
+    <div class="card"><h2>No access</h2><p>This account is not a management (admin) account. See README Step 4.</p></div>
+  </section>
+
+  <section id="screen-app" class="hidden">
+    <nav class="tabs">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="logs">Logs</button>
+      <button data-tab="report">Mileage vs Claim</button>
+      <button data-tab="locations">Key Locations</button>
+      <button data-tab="settings">Car &amp; Settings</button>
+    </nav>
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="tab">
+      <div class="stats" id="stats"></div>
+      <div class="grid2">
+        <div class="card"><h3>Last known location</h3><div id="map-overview" class="map"></div><p id="last-info" class="muted"></p></div>
+        <div class="card"><h3>Latest logs</h3><div class="table-wrap"><table id="tbl-latest"></table></div></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="tab-logs" class="tab hidden">
+      <div class="card">
+        <div class="toolbar">
+          <div><label for="logs-month">Month</label><input type="month" id="logs-month"></div>
+          <div><label for="logs-type">Type</label>
+            <select id="logs-type"><option value="">All</option><option value="arrival">Arrival</option><option value="refuel">Refuel</option></select></div>
+          <button id="btn-excel" class="btn">⬇ Download Excel</button>
+        </div>
+        <div class="table-wrap"><table id="tbl-logs"></table></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div id="tab-report" class="tab hidden">
+      <div class="card">
+        <h3>Mileage vs petrol claim (per month)</h3>
+        <p class="muted">Distance = sum of increases between consecutive odometer readings. Expected fuel = km × average L/100km (set in <b>Car &amp; Settings</b>).
+          A month is <span class="pill bad">FLAG</span> when claims exceed expected by more than the tolerance, or when there are claims with no mileage.
+          Note: a full-tank refuel late in a month can push that month up and the next month down; look at two months together before acting.</p>
+        <div id="report-warn"></div>
+        <div class="table-wrap"><table id="tbl-report"></table></div>
+      </div>
+    </div>
+
+    <!-- LOCATIONS -->
+    <div id="tab-locations" class="tab hidden">
+      <div class="grid2">
+        <div class="card">
+          <h3>Map</h3>
+          <p class="muted">Click the map to drop a pin, or paste coordinates from Google Maps (right-click a place → copy the numbers).</p>
+          <div id="map-locations" class="map small"></div>
+        </div>
+        <div class="card">
+          <h3 id="loc-form-title">Add key location</h3>
+          <form id="loc-form">
+            <input type="hidden" id="loc-id">
+            <label for="loc-name">Name</label>
+            <input id="loc-name" placeholder="e.g. PONSB Tg Malim" required>
+            <label for="loc-paste">Paste coordinates (optional)</label>
+            <input id="loc-paste" placeholder="3.6795, 101.5211">
+            <div class="row">
+              <div><label for="loc-lat">Latitude</label><input id="loc-lat" type="number" step="any" required></div>
+              <div><label for="loc-lng">Longitude</label><input id="loc-lng" type="number" step="any" required></div>
+            </div>
+            <label for="loc-radius">Radius (metres) — how close counts as "at" this place</label>
+            <input id="loc-radius" type="number" value="300" min="50" step="50">
+            <p></p>
+            <div class="row">
+              <button type="button" id="loc-clear" class="btn ghost">Clear</button>
+              <button type="submit" class="btn">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table id="tbl-locations"></table></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-settings" class="tab hidden">
+      <div class="card" style="max-width:620px">
+        <h3>Car &amp; claim settings</h3>
+        <form id="settings-form">
+          <div class="row">
+            <div><label for="s-car">Car model</label><input id="s-car" placeholder="e.g. Proton X70 1.5 TGDI"></div>
+            <div><label for="s-plate">Plate no.</label><input id="s-plate"></div>
+          </div>
+          <div class="row">
+            <div><label for="s-l100">Average fuel use (L/100 km)</label><input id="s-l100" type="number" step="0.1" min="0"></div>
+            <div><label for="s-price">Fuel price (RM / litre)</label><input id="s-price" type="number" step="0.01" min="0"></div>
+          </div>
+          <label for="s-tol">Flag when claim is more than … % above expected</label>
+          <input id="s-tol" type="number" step="1" min="0">
+          <h3 style="margin-top:18px">Notifications</h3>
+          <label for="s-email">Send email alerts to</label>
+          <input id="s-email" type="email" placeholder="you@proton.com">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:500">
+            <input id="s-every" type="checkbox" style="width:auto"> Email me for every new log
+          </label>
+          <p class="muted">Email sending also needs the EmailJS keys in config.js (README Step 5).</p>
+          <button class="btn" type="submit">Save settings</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal-bg hidden"><div class="modal" id="modal-body"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

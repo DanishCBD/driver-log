@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driver Log</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d91">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="driver">
+<header class="bar">
+  <span class="title">🚗 Driver Log</span>
+  <span><span id="who"></span> <button id="btn-logout" class="link hidden">Log keluar / Log out</button></span>
+</header>
+
+<main>
+  <!-- Not configured yet -->
+  <section id="screen-config" class="screen hidden">
+    <div class="card">
+      <h2>Setup needed</h2>
+      <p>Open <b>config.js</b> and fill in your Supabase URL and key (README, Step 3).</p>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section id="screen-login" class="screen hidden">
+    <div class="card">
+      <h2>Log masuk / Sign in</h2>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Kata laluan / Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p></p>
+        <button class="btn block" type="submit">Log masuk / Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Home: two big buttons -->
+  <section id="screen-home" class="screen hidden">
+    <p id="gps-hint" class="muted"></p>
+    <button class="big-btn arrive" data-type="arrival">
+      <span class="ico">📍</span>
+      <span>SAMPAI / ARRIVED</span>
+      <span class="sub">Ambil gambar odometer · Snap the odometer</span>
+    </button>
+    <button class="big-btn refuel" data-type="refuel">
+      <span class="ico">⛽</span>
+      <span>ISI MINYAK / REFUEL</span>
+      <span class="sub">Ambil gambar resit · Snap the receipt</span>
+    </button>
+    <div class="card">
+      <h3>Log terkini / Recent logs</h3>
+      <ul id="recent" class="recent"><li class="muted">—</li></ul>
+    </div>
+  </section>
+
+  <!-- Review & confirm -->
+  <section id="screen-review" class="screen hidden">
+    <div class="card">
+      <h2 id="review-title"></h2>
+      <img id="preview" class="preview" alt="Photo">
+      <div class="status-line"><span class="dot" id="gps-dot"><span class="spinner"></span></span><span id="gps-text">Mencari lokasi… / Getting location…</span></div>
+      <div class="status-line"><span class="dot" id="ocr-dot"><span class="spinner"></span></span><span id="ocr-text">Membaca gambar… / Reading photo…</span></div>
+
+      <div id="fields-arrival" class="hidden">
+        <label for="f-odo">Bacaan odometer (km)</label>
+        <input id="f-odo" class="bigfield" type="number" inputmode="numeric" placeholder="e.g. 45210">
+      </div>
+      <div id="fields-refuel" class="hidden">
+        <label for="f-amount">Jumlah / Amount (RM)</label>
+        <input id="f-amount" class="bigfield" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+        <label for="f-litres">Liter / Litres</label>
+        <input id="f-litres" type="number" inputmode="decimal" step="0.01" placeholder="optional">
+        <label for="f-odo2">Odometer (km) <span class="muted">— jika boleh / if possible</span></label>
+        <input id="f-odo2" type="number" inputmode="numeric" placeholder="optional">
+      </div>
+      <p class="muted">Semak nombor. Betulkan jika salah. / Check the number and fix it if wrong.</p>
+      <div class="row">
+        <button id="btn-cancel" class="btn ghost">Batal / Cancel</button>
+        <button id="btn-confirm" class="btn" disabled>✔ Hantar / Send</button>
+      </div>
+      <p><button id="btn-retry-gps" class="link hidden">Cuba lokasi semula / Retry location</button></p>
+    </div>
+  </section>
+
+  <!-- Done -->
+  <section id="screen-done" class="screen hidden">
+    <div class="card" style="text-align:center">
+      <div class="done-ico">✅</div>
+      <h2>Berjaya dihantar!<br>Log sent!</h2>
+      <p id="done-summary" class="muted"></p>
+      <p></p>
+      <button id="btn-home" class="btn block">OK</button>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="common.js"></script>
+<script src="driver.js"></script>
+</body>
+</html>
