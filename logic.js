@@ -89,8 +89,13 @@ function monthlyReport(logs, s) {
     month: k, km: 0, readings: 0, anomalies: 0, arrivals: 0, refuels: 0,
     claimed_rm: 0, claimed_litres: 0
   });
+  const MAXJ = 2000; // largest believable distance between two logs (km)
+  const ok = (a, b) => a !== null && b !== null && b - a >= 0 && b - a <= MAXJ;
+  const odoAt = sorted.map(l => num(l.odometer_km));
+  const nextOdo = i => { for (let j = i + 1; j < odoAt.length; j++) if (odoAt[j] !== null) return odoAt[j]; return null; };
   let prev = null;
-  for (const l of sorted) {
+  for (let i = 0; i < sorted.length; i++) {
+    const l = sorted[i];
     const r = get(monthKey(l.created_at));
     if (l.log_type === 'arrival') r.arrivals++;
     if (l.log_type === 'refuel') {
@@ -104,8 +109,15 @@ function monthlyReport(logs, s) {
       if (prev === null) prev = odo;
       else {
         const d = odo - prev;
-        if (d >= 0 && d <= 2000) { r.km += d; prev = odo; }
-        else r.anomalies++; // reading went backwards or jumped: likely a typo / misread
+        if (d >= 0 && d <= MAXJ) { r.km += d; prev = odo; }
+        else {
+          // Reading went backwards or jumped: one of the two readings is wrong.
+          r.anomalies++;
+          const nx = nextOdo(i);
+          // If the next reading agrees with THIS one and not with the old one,
+          // the OLD reading was the wrong one: restart counting from here.
+          if (ok(odo, nx) && !ok(prev, nx)) prev = odo;
+        }
       }
     }
   }

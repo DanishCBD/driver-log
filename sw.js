@@ -1,6 +1,6 @@
 // Minimal service worker: makes the driver page installable and load fast.
 // Data (Supabase) is never cached.
-const CACHE = 'driver-log-v1';
+const CACHE = 'driver-log-v5';
 const SHELL = ['./', './index.html', './style.css', './common.js', './logic.js', './driver.js', './config.js', './manifest.json', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {

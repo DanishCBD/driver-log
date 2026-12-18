@@ -68,6 +68,10 @@ body.admin main { max-width: 1200px; }
   font-weight: 600; color: var(--muted); font-size: 15px;
 }
 .tabs button.active { background: var(--navy); color: #fff; }
+.car-filter { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.car-filter label { margin: 0; }
+.car-filter select { width: auto; padding: 8px 10px; }
+.car-pick { border: 2px solid var(--navy); }
 .map { height: 420px; border-radius: 12px; z-index: 1; }
 .map.small { height: 320px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
@@ -84,6 +88,7 @@ tr.flag td { background: #fff4ed; }
 .pill.bad { background: #fee4e2; color: var(--bad); }
 .pill.ok { background: #d1fadf; color: var(--ok); }
 .pill.warn { background: #fef0c7; color: var(--warn); }
+.pill.info { background: #dbe7fb; color: var(--navy); }
 .toolbar { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
 .toolbar > div { min-width: 160px; }
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }

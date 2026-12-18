@@ -1,5 +1,28 @@
 // ============ DRIVER PAGE ============
-let profile = null, settings = null, locations = [];
+let profile = null, settings = null, locations = [], cars = [];
+
+// ---------- car choice (only shown when there is more than one active car) ----------
+function savedCarId() { try { return localStorage.getItem('driverlog-car'); } catch { return null; } }
+function rememberCar(id) { try { localStorage.setItem('driverlog-car', String(id)); } catch {} }
+function currentCar() {
+  if (!cars.length) return null;
+  const sel = $('#car-select').value || savedCarId();
+  return cars.find(c => String(c.id) === String(sel)) || cars[0];
+}
+function carLabel(c) { return c ? (c.plate_no ? `${c.name} (${c.plate_no})` : c.name) : ''; }
+async function loadCars() {
+  const { data, error } = await sb.from('cars').select('*').eq('active', true).order('id');
+  cars = error ? [] : (data || []);   // no cars table yet = single-car mode
+  const box = $('#car-box');
+  if (cars.length > 1) {
+    const saved = savedCarId();
+    $('#car-select').innerHTML = cars.map(c =>
+      `<option value="${c.id}" ${String(c.id) === saved ? 'selected' : ''}>${esc(carLabel(c))}</option>`).join('');
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+  }
+}
 let cur = null; // the log being captured
 
 function show(id) {
@@ -49,6 +72,7 @@ async function afterLogin() {
   try {
     profile = await getProfile();
     [settings, locations] = await Promise.all([getSettings(), getLocations()]);
+    await loadCars();
   } catch (e) {
     toast('Cannot load data: ' + e.message, 'bad', 6000);
   }
@@ -100,7 +124,9 @@ $('#cam').addEventListener('change', async (ev) => {
   cur.pos = null;
 
   // Reset review screen
-  $('#review-title').textContent = cur.type === 'refuel' ? '⛽ Isi minyak / Refuel' : '📍 Sampai / Arrived';
+  cur.car = currentCar();
+  $('#review-title').textContent = (cur.type === 'refuel' ? '⛽ Isi minyak / Refuel' : '📍 Sampai / Arrived') +
+    (cars.length > 1 && cur.car ? ' · ' + carLabel(cur.car) : '');
   $('#preview').src = URL.createObjectURL(cur.blob);
   $('#fields-arrival').classList.toggle('hidden', cur.type !== 'arrival');
   $('#fields-refuel').classList.toggle('hidden', cur.type !== 'refuel');
@@ -190,12 +216,14 @@ async function confirmLog() {
       edited_by_driver: cur.ocrValue == null || Number(cur.ocrValue) !== Number(entered),
       photo_path: path
     };
+    if (cur.car) row.car_id = cur.car.id;   // only when the cars table exists
     const { data: saved, error } = await sb.from('logs').insert(row).select().single();
     if (error) throw error;
 
     notifyEmail(saved);
     $('#done-summary').textContent =
-      `${typeLabel(saved.log_type)} · ${fmtDT(saved.created_at)} · ${saved.location_name || 'Other location'}`;
+      `${typeLabel(saved.log_type)} · ${fmtDT(saved.created_at)} · ${saved.location_name || 'Other location'}` +
+      (cars.length > 1 && cur.car ? ` · ${carLabel(cur.car)}` : '');
     show('screen-done');
   } catch (e) {
     toast('Gagal hantar / Failed to send: ' + e.message, 'bad', 7000);
@@ -210,13 +238,14 @@ function notifyEmail(log) {
   const details = log.log_type === 'refuel'
     ? `Amount: RM ${fmtNum(log.receipt_amount_rm, 2)}${log.receipt_litres != null ? ' · ' + log.receipt_litres + ' L' : ''}${log.odometer_km != null ? ' · Odometer ' + fmtNum(log.odometer_km) + ' km' : ''}`
     : `Odometer: ${fmtNum(log.odometer_km)} km`;
+  const carLine = cur && cur.car ? ` · Car: ${carLabel(cur.car)}` : '';
   emailjs.send(CFG.EMAILJS_SERVICE_ID, CFG.EMAILJS_TEMPLATE_ID, {
     to_email: settings.notify_email,
     driver_name: profile?.full_name || 'Driver',
     log_type: log.log_type === 'refuel' ? 'Refuel' : 'Arrival',
     log_time: fmtDT(log.created_at),
     location: log.location_name || 'Other location',
-    details,
+    details: details + carLine,
     map_link: mapsLink(log.lat, log.lng)
   }, { publicKey: CFG.EMAILJS_PUBLIC_KEY }).catch(err => console.warn('Email failed', err));
 }
@@ -232,6 +261,7 @@ $('#login-form').addEventListener('submit', async (e) => {
 });
 $('#btn-logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
 $$('.big-btn').forEach(b => b.addEventListener('click', () => startCapture(b.dataset.type)));
+$('#car-select').addEventListener('change', (e) => { rememberCar(e.target.value); toast('Kereta ditukar / Car changed: ' + carLabel(currentCar()), 'ok'); });
 $('#btn-cancel').addEventListener('click', () => { cur = null; show('screen-home'); });
 $('#btn-confirm').addEventListener('click', confirmLog);
 $('#btn-retry-gps').addEventListener('click', () => {
