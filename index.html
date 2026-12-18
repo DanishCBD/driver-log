@@ -83,7 +83,9 @@
         <label for="f-odo2">Odometer (km) <span class="muted">— jika boleh / if possible</span></label>
         <input id="f-odo2" type="number" inputmode="numeric" placeholder="optional">
       </div>
-      <p class="muted">Semak nombor. Betulkan jika salah. / Check the number and fix it if wrong.</p>
+      <p id="last-odo-hint" class="muted"></p>
+      <p id="warn-box" class="bad" style="font-weight:600"></p>
+      <p class="muted">Semak nombor. Betulkan jika salah, atau tekan pada nombor dalam gambar untuk baca semula. / Check the number; fix it, or tap the number in the photo to read again.</p>
       <div class="row">
         <button id="btn-cancel" class="btn ghost">Batal / Cancel</button>
         <button id="btn-confirm" class="btn" disabled>✔ Hantar / Send</button>

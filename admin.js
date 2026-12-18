@@ -156,6 +156,7 @@ function logRowsHTML(rows, withActions) {
     <tbody>${rows.map(l => {
       const checks = [];
       if (l.note && l.note.includes('Corrected by')) checks.push('<span class="pill info" title="Figures corrected by management; open Photo / Edit for history">corrected</span>');
+      if (l.note && l.note.includes('Sent despite warning')) checks.push('<span class="pill bad" title="The driver was warned the number looked wrong and sent it anyway; open Photo / Edit">warning</span>');
       if (l.edited_by_driver) checks.push('<span class="pill warn" title="Driver typed or changed the number the OCR read">edited</span>');
       if (l.accuracy_m > 100) checks.push(`<span class="pill warn" title="GPS accuracy">GPS ±${Math.round(l.accuracy_m)}m</span>`);
       if (l.device_time && Math.abs(new Date(l.device_time) - new Date(l.created_at)) > 10 * 60000)
@@ -263,7 +264,7 @@ async function showPhoto(id) {
       </div>
       <p></p>
       <button class="btn" id="e-save">Save correction</button>
-      ${l.note ? `<p class="muted" style="white-space:pre-line;margin-top:12px"><b>History:</b>\n${esc(l.note)}</p>` : ''}
+      ${l.note ? `<p class="muted" style="white-space:pre-line;margin-top:12px"><b>History &amp; warnings:</b>\n${esc(l.note)}</p>` : ''}
     </div>`;
   $('#modal').classList.remove('hidden');
   $('#modal-close').onclick = () => $('#modal').classList.add('hidden');
